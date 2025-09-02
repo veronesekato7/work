@@ -1,0 +1,147 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+<h1 class="mb-4">{% if object %}Edit{% else %}Add{% endif %} Student</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="row">
+        <!-- Personal Information -->
+        <div class="col-md-6">
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light fw-bold">Personal Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.first_name.label_tag }}
+                        {{ form.first_name }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.last_name.label_tag }}
+                        {{ form.last_name }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.age.label_tag }}
+                        {{ form.age }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.photo.label_tag }}
+                        {% if form.instance.photo %}
+                            <div class="mb-2">
+                                <img src="{{ form.instance.photo.url }}" alt="Current Photo" width="150" height="150" class="img-thumbnail">
+                            </div>
+                        {% endif %}
+                        {{ form.photo }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- School Information -->
+        <div class="col-md-6">
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-light fw-bold">School Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.year_of_entry.label_tag }}
+                        {{ form.year_of_entry }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.year_in_school.label_tag }}
+                        {{ form.year_in_school }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.current_class.label_tag }}
+                            {{ form.current_class }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.stream.label_tag }}
+                            {{ form.stream }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.pay_code.label_tag }}
+                        {{ form.pay_code }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Address Information -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-light fw-bold">Address Information</div>
+        <div class="card-body">
+            <div class="mb-3">
+                {{ form.address.label_tag }}
+                {{ form.address }}
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.city.label_tag }}
+                    {{ form.city }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.state.label_tag }}
+                    {{ form.state }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent/Guardian Information -->
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-light fw-bold">Parent/Guardian Information</div>
+        <div class="card-body">
+            <div class="mb-3">
+                {{ form.mother.label_tag }}
+                {{ form.mother }}
+            </div>
+            <div class="mb-3">
+                {{ form.father.label_tag }}
+                {{ form.father }}
+            </div>
+            <div class="mb-3">
+                {{ form.guardians.label_tag }}
+                {{ form.guardians }}
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-5">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<!-- Dynamic Stream Dropdown -->
+<script>
+const classField = document.getElementById('id_current_class');
+const streamField = document.getElementById('id_stream');
+
+const streams = {
+    'S1': ['blue', 'green', 'yellow', 'red', 'orange'],
+    'S2': ['blue', 'green', 'yellow', 'red', 'orange'],
+    'S3': ['blue', 'green', 'yellow', 'red', 'orange'],
+    'S4': ['blue', 'green', 'yellow', 'red', 'orange'],
+    'S5': ['blue', 'orange', 'red'],
+    'S6': ['blue', 'orange', 'red'],
+};
+
+function updateStreams() {
+    const cls = classField.value;
+    const options = streams[cls] || [];
+    streamField.innerHTML = '';
+    options.forEach(opt => {
+        const el = document.createElement('option');
+        el.value = opt;
+        el.textContent = opt.charAt(0).toUpperCase() + opt.slice(1);
+        streamField.appendChild(el);
+    });
+}
+
+classField.addEventListener('change', updateStreams);
+document.addEventListener('DOMContentLoaded', updateStreams);
+</script>
+{% endblock %}

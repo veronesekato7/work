@@ -1,0 +1,267 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+<style>
+    /* 🌟 Corporate Office Background */
+    body {
+        background: linear-gradient(135deg, #4b79a1, #283e51);
+        min-height: 100vh;
+        font-family: 'Poppins', sans-serif;
+        color: #333;
+    }
+
+    .container, .glass-card, h1, .btn-custom, .logout-btn {
+        position: relative;
+        z-index: 1;
+    }
+
+    h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 1.5px;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+
+    .btn-custom {
+        background-color: #1f6f8b;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 28px;
+        font-weight: 600;
+        font-size: 1rem;
+        color: white;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+    .btn-custom:hover {
+        background-color: #145374;
+        transform: scale(1.05);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    #student-search {
+        border-radius: 35px;
+        border: 1px solid #ccc;
+        padding: 14px 20px;
+        font-size: 1.05rem;
+        color: #333;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    #student-search:focus {
+        outline: none;
+        border-color: #1f6f8b;
+        box-shadow: 0 0 10px rgba(31,111,139,0.5);
+    }
+
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #ffffff;
+        color: #333;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .table thead {
+        background-color: #1f6f8b;
+        color: white;
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+    .table-hover tbody tr {
+        transition: all 0.3s ease;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #e1f1f8;
+        transform: scale(1.01);
+    }
+    .table td, .table th {
+        font-size: 1rem;
+        color: #333 !important;
+        transition: transform 0.3s ease;
+    }
+
+    /* Student Photo Styling */
+    .table td img {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+        z-index: 1;
+        position: relative;
+    }
+
+    /* Scale photo and entire column on hover */
+    .table td:hover img {
+        transform: scale(2);
+        z-index: 10;
+    }
+
+    .table td:hover,
+    .table td:hover ~ td {
+        transform: scale(1.1); /* slightly scale the column */
+    }
+
+    /* Pagination */
+    .pagination .page-link {
+        border-radius: 50%;
+        margin: 0 4px;
+        transition: all 0.3s ease;
+        color: #1f6f8b;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: #145374;
+        border: none;
+        color: white;
+    }
+    .pagination .page-link:hover {
+        transform: scale(1.15);
+        background-color: #1f6f8b;
+        color: white;
+    }
+
+    .logout-btn {
+        display: block;
+        margin: 40px auto 20px auto;
+        padding: 10px 25px;
+        background-color: #1f6f8b;
+        color: white;
+        font-weight: bold;
+        border-radius: 8px;
+        text-align: center;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .logout-btn:hover {
+        background-color: #145374;
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    .img-hover-preview {
+        position: absolute;
+        display: none;
+        width: 180px;
+        height: 180px;
+        border-radius: 10px;
+        object-fit: cover;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        z-index: 999;
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
+
+    .table-hover tbody tr.hovered {
+        background-color: #d6eefc;
+        transition: background-color 0.3s ease;
+    }
+</style>
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">Students</h1>
+        <a href="{% url 'student_create' %}" class="btn btn-custom">+ Add New Student</a>
+    </div>
+
+    <div class="mb-4">
+        <input type="text" id="student-search" class="form-control form-control-lg" placeholder="🔍 Search students by name, class, or stream...">
+    </div>
+
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-center">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Class</th>
+                        <th>Stream</th>
+                        <th>City / State</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-list-body">
+                    {% include 'students/student_list_results.html' %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-3">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a>
+                    </li>
+                {% endif %}
+                {% for num in paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">»</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('student-search');
+const studentBody = document.getElementById('student-list-body');
+
+searchInput.addEventListener('keyup', function() {
+    const query = this.value.trim();
+    fetch("{% url 'student_search' %}?q=" + encodeURIComponent(query))
+        .then(response => response.json())
+        .then(data => {
+            studentBody.innerHTML = data.html;
+        });
+});
+
+// Floating image preview
+document.querySelectorAll('.table td img').forEach(img => {
+    const preview = document.createElement('img');
+    preview.src = img.src;
+    preview.classList.add('img-hover-preview');
+    document.body.appendChild(preview);
+
+    img.addEventListener('mouseenter', e => {
+        preview.style.display = 'block';
+        img.closest('tr').classList.add('hovered');
+    });
+
+    img.addEventListener('mousemove', e => {
+        preview.style.top = (e.clientY - preview.height / 2) + 'px';
+        preview.style.left = (e.clientX + 20) + 'px';
+    });
+
+    img.addEventListener('mouseleave', () => {
+        preview.style.display = 'none';
+        img.closest('tr').classList.remove('hovered');
+    });
+});
+</script>
+{% endblock %}

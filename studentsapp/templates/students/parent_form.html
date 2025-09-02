@@ -1,0 +1,78 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+<h1 class="mb-4">{% if object %}Edit{% else %}Add{% endif %} Parent/Guardian</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row">
+        <!-- Personal Information -->
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-light">Personal Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.parent_type.label_tag }}
+                        {{ form.parent_type }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.first_name.label_tag }}
+                        {{ form.first_name }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.last_name.label_tag }}
+                        {{ form.last_name }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.phone.label_tag }}
+                        {{ form.phone }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.photo.label_tag }}
+                        {% if form.instance.photo %}
+                            <div class="mb-2">
+                                <img src="{{ form.instance.photo.url }}" alt="Current Photo" class="img-thumbnail" width="150" height="150">
+                            </div>
+                        {% endif %}
+                        {{ form.photo }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-light">Address Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.address.label_tag }}
+                        {{ form.address }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            {{ form.city.label_tag }}
+                            {{ form.city }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.state.label_tag }}
+                            {{ form.state }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {{ form.zip_code.label_tag }}
+                            {{ form.zip_code }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{% url 'student_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
